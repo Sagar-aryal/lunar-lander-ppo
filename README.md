@@ -17,17 +17,27 @@ An autonomous vertical-landing guidance and control system trained from scratch 
 
 ---
 
-## Flight Demonstrations
+## Flight Progression & Demonstrations
 
-### 1. Nominal Precision Touchdown (`Score: 247.7`)
-The agent enters at ~142.8 m altitude, arrests its `-4.85 m/s` vertical descent, aligns hull tilt to `0.2°`, and settles cleanly between the landing flags.
+### 1. Custom 60 FPS Telemetry Landing (`Score: 247.7`)
+The trained PPO policy enters at ~142.8 m altitude, arrests its `-4.85 m/s` vertical descent, aligns hull tilt to `0.2°`, and settles cleanly between the landing flags—visualized with a custom Pygame physics HUD and particle exhaust renderer.
 
-*(Paste your `cinematic_landing.mp4` GitHub attachment link here)*
+https://github.com/user-attachments/assets/fcb337af-747e-41b7-98da-7f5a4772e0ff
 
 ### 2. Out-of-Distribution Crosswind Recovery (`Score: 263.3`)
-Tested under `enable_wind=True` (`wind_power=15.0`) without prior wind training, the policy recovers from a `-10.4°` crosswind tilt and `5.45 m/s` lateral drift near touchdown to stabilize upright on the pad.
+Stress-tested under `enable_wind=True` (`wind_power=15.0`) without prior wind training, the agent recovers from a `-10.4°` crosswind tilt and `5.45 m/s` lateral drift near touchdown to stabilize upright on the pad.
 
-*(Paste your `wind_landing.mp4` GitHub attachment link here)*
+https://github.com/user-attachments/assets/ec47ce70-d4eb-4ee5-806a-b348926a0dea
+
+### 3. Standard Box2D Environment Landing (After 1M Steps)
+Raw Gymnasium Box2D simulation render showing the trained policy executing a controlled vertical descent and two-leg touchdown.
+
+https://github.com/user-attachments/assets/9c323b0a-d2cc-4bba-83df-dd83b529f3e9
+
+### 4. Untrained Random Baseline (Before Training)
+Initial policy executing random thruster actions prior to reinforcement learning optimization, resulting in uncontrolled angular spin and terrain impact.
+
+https://github.com/user-attachments/assets/b909912f-9c55-4cfd-b40e-3ab00b1677ee
 
 ---
 
@@ -84,4 +94,3 @@ To evaluate physical flight stability rather than relying solely on scalar rewar
 2. **Or run locally:**
    ```bash
    pip install "gymnasium[box2d]" stable-baselines3[extra] pygame imageio matplotlib pandas
-   import gymnasium as gym
