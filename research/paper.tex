@@ -1,0 +1,98 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{stfloats}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Zero-Shot Crosswind Degradation and From-Scratch Domain Randomization Trade-Offs in PPO-Based Autonomous Vertical Rocket Landing}
+
+\author{\IEEEauthorblockN{Sagar Aryal}
+\IEEEauthorblockA{\textit{Department of Science} \\
+\textit{Junior High School}\\
+Kathmandu, Nepal \\
+GitHub: \url{https://github.com/[your-username]/lunar-lander-ppo}}
+}
+
+\maketitle
+
+\begin{abstract}
+Autonomous vertical rocket landing requires high-precision feedback guidance under unmodeled atmospheric disturbances. While Deep Reinforcement Learning (DRL) policies achieve near-optimal performance in idealized simulations, their zero-shot generalization under crosswind shear remains a critical sim-to-real bottleneck. In this study, we conduct a controlled 1,000-episode empirical evaluation ($N=100$ per condition) comparing a nominal Proximal Policy Optimization (PPO) policy against a from-scratch Domain-Randomized (DR) PPO policy across five crosswind intensities ($W \in \{0.0, 5.0, 10.0, 15.0, 20.0\}$) in \texttt{LunarLander-v3}. Our results reveal two key findings: (1) the nominal baseline policy achieves a 99.0\% safe landing rate in calm conditions ($264.8 \pm 24.0$ return) but suffers a 54.0 percentage-point collapse in success rate and a $6.23\times$ increase in lateral touchdown drift under maximum crosswind ($W=20.0$); and (2) training PPO from scratch under strong domain randomization ($W=15.0$) within a fixed $1.0 \times 10^6$-timestep compute budget induces severe policy conservatism, nearly doubling main-engine propellant consumption ($271.7$ vs.\ $137.6$ burns) and depressing high-precision landing rates to $\le 10.0\%$. These findings demonstrate that naive from-scratch domain randomization under constrained compute budgets triggers fuel-inefficient hovering equilibria, motivating curriculum-based fine-tuning for aerospace control.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Reinforcement Learning, Proximal Policy Optimization, Sim-to-Real Transfer, Domain Randomization, Autonomous Landing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Propulsive vertical takeoff and vertical landing (VTVL) guidance has become central to modern reusable launch vehicles and planetary landers. Classical guidance approaches rely on convex trajectory optimization and explicit aerodynamic state estimators, whereas Deep Reinforcement Learning (DRL) learns closed-loop feedback control policies directly from raw sensor observations \cite{schulman2017ppo}. However, policies trained in deterministic physics simulators frequently exhibit brittle out-of-distribution failure when exposed to unmodeled atmospheric wind gusts---a challenge widely known as the \textit{sim-to-real gap} \cite{tobin2017domain}.
+
+Domain Randomization (DR) is commonly proposed to bridge this gap by exposing agents to randomized environmental disturbances during training \cite{peng2018sim}. Yet in fuel-penalized aerospace environments, injecting high-variance wind disturbances early in training can obscure sparse terminal landing rewards. In this work, we rigorously quantify both sides of this trade-off across 1,000 controlled simulation trials.
+
+\section{Methodology}
+
+\subsection{Environment and Markov Decision Process}
+We formulate vertical landing in the Gymnasium Box2D \texttt{LunarLander-v3} physics environment operating at $50\text{ Hz}$ \cite{towers2024gymnasium}. The continuous observation vector $s_t \in \mathbb{R}^8$ comprises horizontal and vertical coordinates $(x, y)$, linear velocities $(v_x, v_y)$, hull tilt angle $\theta$, angular velocity $\omega$, and binary left/right landing-leg ground contact flags $(c_L, c_R)$. Ambient wind velocity is \textit{unobserved}, forcing the policy to infer disturbances solely through kinematic drift. The discrete action space $\mathcal{A} = \{0, 1, 2, 3\}$ selects between coasting, firing left or right reaction control system (RCS) thrusters, or firing the main downward engine.
+
+\subsection{Training Regimes and Experimental Protocol}
+Both agents utilize an identical Actor-Critic Multi-Layer Perceptron ($64 \times 64$ hidden units) trained via Proximal Policy Optimization (PPO) across $8$ parallel environments for $1.0 \times 10^6$ timesteps on CPU ($\gamma = 0.999$, $\lambda_{\text{GAE}} = 0.98$, entropy coefficient $0.01$, batch size $64$):
+\begin{itemize}
+    \item \textbf{Group A (Nominal Baseline PPO):} Trained in deterministic zero-wind dynamics (\texttt{enable\_wind=False}).
+    \item \textbf{Group B (Domain-Randomized PPO):} Trained from scratch under stochastic crosswinds (\texttt{enable\_wind=True}, $\text{wind\_power}=15.0$, $\text{turbulence\_power}=1.5$).
+\end{itemize}
+Both policies are evaluated deterministically across five wind intensities $W \in \{0.0, 5.0, 10.0, 15.0, 20.0\}$ using identical paired random seeds ($1000\text{--}1099$, $N=100$ per condition; $1,000$ total episodes). We record mean episodic return, safe touchdown success rate ($\text{Return} \ge 200$), final lateral pad offset $|x_{\text{final}}|$, and total main-engine firing steps as a propellant consumption proxy.
+
+\section{Results and Analysis}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{testwithdrag.png}
+    \caption{Controlled 1,000-episode comparison ($N=100$ paired trials per wind level) between Nominal Baseline PPO and From-Scratch Domain-Randomized PPO. Shaded regions in Panel A denote $\pm 1$ standard deviation.}
+    \label{fig:wind_study}
+\end{figure*}
+
+Table~\ref{tab:results} and Fig.~\ref{fig:wind_study} summarize the quantitative evaluation across all ten experimental conditions.
+
+\begin{table}[t]
+\caption{Crosswind Robustness Benchmark ($N=100$ Episodes per Condition)}
+\label{tab:results}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}clcccc@{}}
+\toprule
+\textbf{Wind ($W$)} & \textbf{Policy Regime} & \textbf{Return ($\mu \pm \sigma$)} & \textbf{Success (\%)} & \textbf{Pad Error ($|x|$)} & \textbf{Main Burns} \\ \midrule
+0.0  & Nominal Baseline   & $\mathbf{264.8 \pm 24.0}$  & $\mathbf{99.0\%}$ & $\mathbf{0.043}$ & $\mathbf{137.6}$ \\
+0.0  & Domain-Randomized  & $91.0 \pm 94.8$            & $4.0\%$           & $0.233$          & $271.7$ \\ \midrule
+5.0  & Nominal Baseline   & $\mathbf{246.1 \pm 57.9}$  & $\mathbf{92.0\%}$ & $\mathbf{0.082}$ & $\mathbf{132.8}$ \\
+5.0  & Domain-Randomized  & $95.7 \pm 92.6$            & $8.0\%$           & $0.255$          & $256.8$ \\ \midrule
+10.0 & Nominal Baseline   & $\mathbf{210.7 \pm 92.6}$  & $\mathbf{81.0\%}$ & $\mathbf{0.126}$ & $\mathbf{133.6}$ \\
+10.0 & Domain-Randomized  & $86.9 \pm 96.9$            & $10.0\%$          & $0.263$          & $253.4$ \\ \midrule
+15.0 & Nominal Baseline   & $\mathbf{152.4 \pm 150.1}$ & $\mathbf{63.0\%}$ & $\mathbf{0.199}$ & $\mathbf{133.0}$ \\
+15.0 & Domain-Randomized  & $71.5 \pm 106.0$           & $7.0\%$           & $0.300$          & $249.9$ \\ \midrule
+20.0 & Nominal Baseline   & $\mathbf{113.2 \pm 157.9}$ & $\mathbf{45.0\%}$ & $\mathbf{0.268}$ & $\mathbf{133.1}$ \\
+20.0 & Domain-Randomized  & $25.9 \pm 118.7$           & $5.0\%$           & $0.336$          & $242.6$ \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Zero-Shot Degradation Mechanism}
+Under zero wind ($W=0.0$), the Nominal Baseline achieves $99.0\%$ precision landings with low variance ($\sigma = 24.0$) and tight pad centering ($|x_{\text{final}}| = 0.043$). When subjected to unseen crosswinds, mean return declines at an average rate of $-7.58$ points per unit of wind power, falling to $113.2 \pm 157.9$ ($45.0\%$ success) at $W=20.0$. Crucially, main-engine burns remain invariant ($\approx 133\text{--}138$ steps) across all wind levels, while lateral touchdown error expands $6.23\times$ ($0.043 \to 0.268$). Without wind estimation or wind exposure during training, the policy executes its nominal vertical descent trajectory regardless of horizontal drift, frequently touching down off-pad or tipping over.
+
+\subsection{The From-Scratch Domain Randomization Fuel Trap}
+Contrary to standard assumptions, training PPO from scratch at $W=15.0$ degraded performance across every wind regime. Group B consumed $1.97\times$ the propellant of Group A ($271.7$ vs.\ $137.6$ main burns at $W=0.0$), incurring substantial per-step fuel penalties ($-0.3$ per main burn) that capped mean returns below $96.0$. Because random crosswind impulses inject high gradient variance during early exploration, the policy converged to a risk-averse hovering strategy---continuously firing its main engine to arrest vertical speed rather than committing to a rapid, fuel-efficient descent.
+
+\section{Conclusion and Future Work}
+Our 1,000-episode study demonstrates that while nominal PPO policies degrade predictably via lateral drift under crosswind shear, naive from-scratch domain randomization under a $1.0 \times 10^6$-step budget induces severe fuel-consumption conservatism. Future work will investigate \textit{Curriculum Domain Randomization}---warm-starting from the nominal policy before gradually annealing wind power from $0.0$ to $20.0$---and recurrent (LSTM) policies capable of inferring latent wind vectors from velocity history.
+
+\begin{thebibliography}{00}
+\bibitem{schulman2017ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, ``Proximal policy optimization algorithms,'' \textit{arXiv preprint arXiv:1707.06347}, 2017.
+\bibitem{tobin2017domain} J. Tobin et al., ``Domain randomization for transferring deep neural networks from simulation to the real world,'' in \textit{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2017, pp. 23--30.
+\bibitem{peng2018sim} X. B. Peng, M. Andrychowicz, W. Zaremba, and P. Abbeel, ``Sim-to-real transfer of robotic control with dynamics randomization,'' in \textit{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2018, pp. 3803--3810.
+\bibitem{towers2024gymnasium} M. Towers et al., ``Gymnasium: A standard interface for reinforcement learning environments,'' \textit{arXiv preprint arXiv:2407.17032}, 2024.
+\end{thebibliography}
+
+\end{document}
