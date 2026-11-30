@@ -9,7 +9,7 @@
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
 ![Google Colab](https://img.shields.io/badge/Google_Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)
 
-[![Read Research Preprint](https://img.shields.io/badge/Research_Preprint-Read_PDF-B31B1B?style=flat-square&logo=adobeacrobatreader&logoColor=white)](research/research%20paper%20lunar.pdf)
+[![Read Research Preprint](https://img.shields.io/badge/Research_Preprint-Read_PDF-B31B1B?style=flat-square&logo=adobeacrobatreader&logoColor=white)](research/research%20paper%20lunar.pdf) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671467.svg)](https://doi.org/10.5281/zenodo.24671467)
 ![Benchmark Score](https://img.shields.io/badge/Nominal_Score-264.8_%2F_200-00E676?style=flat-square)
 ![Success Rate](https://img.shields.io/badge/Calm_Success_Rate-99.0%25-00B0FF?style=flat-square)
 ![Controlled Trials](https://img.shields.io/badge/Evaluation_Episodes-1%2C000-FFAB00?style=flat-square)
