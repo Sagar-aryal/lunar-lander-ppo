@@ -9,14 +9,14 @@
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
 ![Google Colab](https://img.shields.io/badge/Google_Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)
 
-[![Read Research Paper](https://img.shields.io/badge/IEEE_Research_Paper-Read_PDF-B31B1B?style=flat-square&logo=adobeacrobatreader&logoColor=white)](research/research%20paper%20lunar.pdf)
+[![Read Research Preprint](https://img.shields.io/badge/Research_Preprint-Read_PDF-B31B1B?style=flat-square&logo=adobeacrobatreader&logoColor=white)](research/research%20paper%20lunar.pdf)
 ![Benchmark Score](https://img.shields.io/badge/Nominal_Score-264.8_%2F_200-00E676?style=flat-square)
 ![Success Rate](https://img.shields.io/badge/Calm_Success_Rate-99.0%25-00B0FF?style=flat-square)
 ![Controlled Trials](https://img.shields.io/badge/Evaluation_Episodes-1%2C000-FFAB00?style=flat-square)
 
 An autonomous vertical-landing guidance and control system trained from scratch using **Reinforcement Learning**, paired with a **1,000-episode controlled sim-to-real crosswind robustness study**. Operating without pre-programmed flight equations or labeled trajectories, the nominal agent achieves a **99.0% safe landing rate** (`264.8 ± 24.0` mean return) in calm conditions and is benchmarked across five crosswind intensities ($W \in \{0, 5, 10, 15, 20\}$) against a Domain-Randomized policy.
 
-> **Research Paper:** [*Zero-Shot Crosswind Degradation and From-Scratch Domain Randomization Trade-Offs in PPO-Based Autonomous Vertical Rocket Landing* (PDF)](research/research%20paper%20lunar.pdf) — Sagar Aryal (Uniglobe SS College, Kathmandu, Nepal)
+> **Research Preprint (IEEE Format):** [*Zero-Shot Crosswind Degradation and From-Scratch Domain Randomization Trade-Offs in PPO-Based Autonomous Vertical Rocket Landing* (PDF)](research/research%20paper%20lunar.pdf) — Sagar Aryal (Uniglobe SS College, Kathmandu, Nepal)
 
 ---
 
@@ -43,7 +43,7 @@ To evaluate out-of-distribution generalization beyond single rollouts, I benchma
 1. **Zero-Shot Lateral Drift Collapse:** Without wind observations, the Nominal Baseline maintains invariant propellant usage (`~133–138` main burns) across all wind speeds, causing lateral touchdown error to expand **6.23×** (`0.043` $\rightarrow$ `0.268`) and cutting safe landing rates from **99.0%** to **45.0%** at $W=20.0$.
 2. **The From-Scratch Domain Randomization Fuel Trap:** Training PPO from scratch under heavy stochastic crosswinds ($W=15.0$) within a $10^6$-step budget induces risk-averse hovering—nearly doubling main-engine fuel burns (`271.7` vs. `137.6`, a **1.97×** increase) and capping high-precision landing rates at `≤ 10.0%`.
 
-The compiled IEEE PDF (`research/research paper lunar.pdf`), LaTeX source (`research/paper.tex`), experiment notebook (`Lunar-lander.ipynb`), and trained baseline weights (`ppo_lunar_lander.zip`) are included for full reproducibility.
+The compiled PDF preprint (`research/research paper lunar.pdf`), LaTeX source (`research/paper.tex`), experiment notebook (`Lunar-lander.ipynb`), and trained baseline weights (`ppo_lunar_lander.zip`) are included for full reproducibility.
 
 ---
 
@@ -88,22 +88,4 @@ https://github.com/user-attachments/assets/b909912f-9c55-4cfd-b40e-3ab00b1677ee
 
 ### 1. Eliminating "Reward Hacking"
 During early training experiments, granting positive per-step survival rewards caused **reward hacking**: the policy learned to pulse its main engine just enough to hover motionless above the terrain until the episode frame limit, farming points without risking a landing.
-* **Solution:** Wrapped the environment with custom reward shaping that penalizes elapsed time and excessive thruster fuel usage, forcing the agent to commit to a decisive, fuel-efficient descent trajectory.
-
-### 2. Custom 60 FPS Box2D Telemetry Renderer
-To evaluate physical flight stability rather than relying solely on scalar reward numbers, I built a custom **Pygame rendering pipeline** that reads raw Box2D rigid-body states (`env.unwrapped`) at 60 FPS to render live flight telemetry HUD metrics, particle exhaust plumes, and real-time leg-contact states.
-
----
-
-## Training Convergence Curve
-
-![Training Convergence Curve](test.png)
-
----
-
-## Quickstart
-
-1. **Open in Google Colab:** Click `Lunar-lander.ipynb` in the repository and select **Open in Colab** to reproduce both model training and the 1,000-episode crosswind benchmark.
-2. **Or run locally:**
-   ```bash
-   pip install "gymnasium[box2d]" stable-baselines3[extra] pygame imageio matplotlib pandas
+* **Solution:** Wrapped the environment with custom reward shaping that penalizes elapsed time and excessive thruster
