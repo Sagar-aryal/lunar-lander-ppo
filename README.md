@@ -88,4 +88,22 @@ https://github.com/user-attachments/assets/b909912f-9c55-4cfd-b40e-3ab00b1677ee
 
 ### 1. Eliminating "Reward Hacking"
 During early training experiments, granting positive per-step survival rewards caused **reward hacking**: the policy learned to pulse its main engine just enough to hover motionless above the terrain until the episode frame limit, farming points without risking a landing.
-* **Solution:** Wrapped the environment with custom reward shaping that penalizes elapsed time and excessive thruster
+* **Solution:** Wrapped the environment with custom reward shaping that penalizes elapsed time and excessive thruster fuel usage, forcing the agent to commit to a decisive, fuel-efficient descent trajectory.
+
+### 2. Custom 60 FPS Box2D Telemetry Renderer
+To evaluate physical flight stability rather than relying solely on scalar reward numbers, I built a custom **Pygame rendering pipeline** that reads raw Box2D rigid-body states (`env.unwrapped`) at 60 FPS to render live flight telemetry HUD metrics, particle exhaust plumes, and real-time leg-contact states.
+
+---
+
+## Training Convergence Curve
+
+![Training Convergence Curve](test.png)
+
+---
+
+## Quickstart
+
+1. **Open in Google Colab:** Click `Lunar-lander.ipynb` in the repository and select **Open in Colab** to reproduce both model training and the 1,000-episode crosswind benchmark.
+2. **Or run locally:**
+   ```bash
+   pip install "gymnasium[box2d]" stable-baselines3[extra] pygame imageio matplotlib pandas
